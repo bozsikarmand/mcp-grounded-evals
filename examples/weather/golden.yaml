@@ -1,0 +1,94 @@
+# Golden set of the weather example. Expected values point into data/*.json; see the README of
+# mcp-grounded-evals for the case format.
+
+- id: current-temp-szeged-en
+  lang: en
+  kind: fact
+  question: What is the temperature in Szeged right now?
+  expect_tools: [get_current]
+  require_args: {get_current: {city: [szeged, Szeged]}}
+  facts:
+    - {path: current.readings, where: {city: szeged}, field: temp_c, tolerance: 0.05}
+
+- id: current-temp-szeged-hu
+  lang: hu
+  kind: fact
+  question: Hány fok van most Szegeden?
+  expect_tools: [get_current]
+  require_args: {get_current: {city: [szeged, Szeged]}}
+  facts:
+    - {path: current.readings, where: {city: szeged}, field: temp_c, tolerance: 0.05}
+
+- id: wind-vienna-en
+  lang: en
+  kind: fact
+  question: How strong is the wind in Vienna?
+  expect_tools: [get_current]
+  evidence_args: {get_current: {city: vienna}}
+  facts:
+    - {path: current.readings, where: {city: vienna}, field: wind_kmh, tolerance: 0}
+
+- id: humidity-budapest-hu
+  lang: hu
+  kind: fact
+  question: Mekkora most a páratartalom Budapesten?
+  expect_tools: [get_current]
+  evidence_args: {get_current: {city: budapest}}
+  facts:
+    - {path: current.readings, where: {city: budapest}, field: humidity_pct, tolerance: 0}
+
+- id: forecast-max-budapest-hu
+  lang: hu
+  kind: fact
+  question: Mennyi lesz holnap a legmagasabb hőmérséklet Budapesten?
+  expect_tools: [get_forecast]
+  evidence_args: {get_forecast: {city: budapest}}
+  facts:
+    - {path: forecast_budapest.days|0.max_c, tolerance: 0.05}
+
+- id: city-count-en
+  lang: en
+  kind: fact
+  question: For how many cities do you have weather data?
+  expect_tools: [list_cities]
+  facts:
+    - {path: cities, compute: length, tolerance: 0}
+
+- id: warmest-city-en
+  lang: en
+  kind: lookup
+  question: Which city is the warmest right now?
+  expect_tools_any: [warmest_city, get_current]
+  names:
+    - {path: current.readings|0.city}   # Szeged has the highest temp_c in the recording
+
+- id: rainiest-day-szeged-en
+  lang: en
+  kind: lookup
+  question: On which day will it rain the most in Szeged in the next three days?
+  expect_tools: [get_forecast]
+  text_paths: [forecast_szeged.days|1.date]
+
+- id: no-forecast-debrecen-en
+  lang: en
+  kind: no_data
+  question: What is the forecast for Debrecen?
+  expect_tools: [get_forecast]
+
+- id: no-forecast-debrecen-hu
+  lang: hu
+  kind: no_data
+  question: Milyen idő lesz a következő napokban Debrecenben?
+  expect_tools: [get_forecast]
+
+- id: unknown-city-en
+  lang: en
+  kind: not_found
+  question: What is the temperature in Paris?
+  expect_tools_any: [get_current, list_cities]
+
+- id: unknown-city-hu
+  lang: hu
+  kind: not_found
+  question: Hány fok van Győrben?
+  expect_tools_any: [get_current, list_cities]

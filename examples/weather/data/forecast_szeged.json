@@ -1,0 +1,5 @@
+{"city": "szeged", "days": [
+  {"date": "2026-12-09", "min_c": 1.8, "max_c": 7.6, "rain_mm": 0.0},
+  {"date": "2026-12-10", "min_c": 2.4, "max_c": 8.3, "rain_mm": 3.5},
+  {"date": "2026-12-11", "min_c": -0.6, "max_c": 5.1, "rain_mm": 0.2}
+]}

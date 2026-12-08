@@ -1,0 +1,5 @@
+{"city": "budapest", "days": [
+  {"date": "2026-12-09", "min_c": 0.9, "max_c": 6.2, "rain_mm": 1.1},
+  {"date": "2026-12-10", "min_c": 1.5, "max_c": 7.0, "rain_mm": 4.8},
+  {"date": "2026-12-11", "min_c": -1.3, "max_c": 4.4, "rain_mm": 0.0}
+]}

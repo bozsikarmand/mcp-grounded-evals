@@ -1,0 +1,68 @@
+[project]
+name = "mcp-grounded-evals"
+version = "0.1.0"
+description = "Grounded, deterministic evals for MCP servers: tool choice, arguments, facts checked against recorded data, refusals and language, with any OpenAI-compatible model."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Armand Viktor Bozsik" }]
+requires-python = ">=3.12"
+keywords = ["mcp", "model-context-protocol", "llm", "evals", "evaluation", "tool-use", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastmcp>=3.0,<4",
+    "openai>=1.40",
+    "pyyaml>=6",
+    "python-dotenv>=1",
+]
+
+[project.urls]
+Repository = "https://github.com/bozsikarmand/mcp-grounded-evals"
+Issues = "https://github.com/bozsikarmand/mcp-grounded-evals/issues"
+
+[project.scripts]
+mcp-evals = "mcp_grounded_evals.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-PyYAML>=6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_grounded_evals"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "README.hu.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["mcp_grounded_evals"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

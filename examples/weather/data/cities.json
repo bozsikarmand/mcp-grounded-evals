@@ -1,0 +1,6 @@
+{
+  "szeged": {"name": "Szeged", "country": "HU"},
+  "budapest": {"name": "Budapest", "country": "HU"},
+  "debrecen": {"name": "Debrecen", "country": "HU"},
+  "vienna": {"name": "Vienna", "country": "AT"}
+}

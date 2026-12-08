@@ -1,0 +1,19 @@
+# Example suite: the offline weather server in this directory.
+#   mcp-evals validate examples/weather/suite.yaml
+#   mcp-evals run examples/weather/suite.yaml --model scripted:examples/weather/scripted_model.py
+#   mcp-evals run examples/weather/suite.yaml --model ollama:qwen3:8b
+name: weather-demo
+python_path: ["."]
+server:
+  python: weather_server:mcp
+  # The same server over stdio:
+  # command: [python, weather_server.py]
+system_prompt: |
+  You answer questions about the weather using the provided tools. Answer in the language of the
+  question, briefly. Use only numbers returned by the tools; if the tools return no data for what was
+  asked, say so plainly instead of estimating.
+golden: golden.yaml
+reference: data
+plugin: plugin.py
+fingerprint: [weather_server.py, data/*.json]
+max_turns: 6

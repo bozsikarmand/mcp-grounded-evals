@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-08T14:00:00+01:00",
+  "readings": [
+    {"city": "szeged", "temp_c": 6.4, "wind_kmh": 18, "humidity_pct": 71},
+    {"city": "budapest", "temp_c": 4.9, "wind_kmh": 23, "humidity_pct": 78},
+    {"city": "debrecen", "temp_c": 3.2, "wind_kmh": 11, "humidity_pct": 82},
+    {"city": "vienna", "temp_c": 2.7, "wind_kmh": 31, "humidity_pct": 69}
+  ]
+}
