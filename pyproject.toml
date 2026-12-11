@@ -1,6 +1,6 @@
 [project]
 name = "mcp-grounded-evals"
-version = "0.1.0"
+version = "0.2.0"
 description = "Grounded, deterministic evals for MCP servers: tool choice, arguments, facts checked against recorded data, refusals and language, with any OpenAI-compatible model."
 readme = "README.md"
 license = "MIT"

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-11)
 
 - `--lang en|hu` on every command: help texts, progress and summary lines, `validate` problems and
   the `report` table in English or Hungarian. The default follows `LC_ALL`, `LC_MESSAGES` or `LANG`
