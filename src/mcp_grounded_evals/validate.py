@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .i18n import t
 from .scoring import KINDS
 from .suite import Suite, server_target
 from .text import flatten_numbers
@@ -18,20 +19,20 @@ def check_schema(suite: Suite, cases: list[dict[str, Any]]) -> list[str]:
     problems: list[str] = []
     ids = [c.get("id") for c in cases]
     for dup in sorted({i for i in ids if ids.count(i) > 1}, key=str):
-        problems.append(f"duplicate id {dup}")
+        problems.append(t("problem.duplicate_id", id=dup))
     for c in cases:
         cid = c.get("id", "?")
         for key in ("id", "lang", "kind", "question"):
             if key not in c:
-                problems.append(f"{cid}: missing {key}")
+                problems.append(t("problem.missing", id=cid, key=key))
         if c.get("kind") not in KINDS:
-            problems.append(f"{cid}: kind must be one of {', '.join(KINDS)}")
+            problems.append(t("problem.kind", id=cid, kinds=", ".join(KINDS)))
         if c.get("kind") == "fact" and not c.get("facts"):
-            problems.append(f"{cid}: fact case without facts")
+            problems.append(t("problem.no_facts", id=cid))
         if c.get("kind") == "lookup" and not any(
             c.get(k) for k in [*suite.name_fields, "expect_text", "text_paths", "expect_text_any"]
         ):
-            problems.append(f"{cid}: lookup case without anything to look for")
+            problems.append(t("problem.nothing_to_look_for", id=cid))
     return problems
 
 
@@ -66,7 +67,9 @@ async def validate(suite: Suite) -> tuple[list[str], list[str]]:
                             # a derived value (a count, a ratio) need not appear in any output
                             derived = all("compute" in a for a in alts)
                             if tools and not found and not derived:
-                                problems.append(f"{cid}: {values} not in the output of {tools}")
+                                problems.append(
+                                    t("problem.not_in_output", id=cid, values=values, tools=tools)
+                                )
                     elif c.get("kind") == "lookup":
                         names = [
                             suite.display_name(str(ref.resolve(item["path"])))

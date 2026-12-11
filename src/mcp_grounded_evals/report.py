@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from .i18n import t
 from .scoring import score_case
 from .suite import Suite
 
@@ -19,7 +20,7 @@ def load_result(path: Path) -> dict[str, Any]:
 def markdown(results: list[dict[str, Any]]) -> str:
     """One row per run, then which checks failed how often."""
     lines = [
-        "| Model | Passed | Errors | Median time per question | Failed cases |",
+        t("report.header"),
         "|---|---|---|---|---|",
     ]
     for r in results:
@@ -34,7 +35,7 @@ def markdown(results: list[dict[str, Any]]) -> str:
         )
     lines += [
         "",
-        "| Model | " + " | ".join(_check_names(results)) + " |",
+        f"| {t('report.model')} | " + " | ".join(_check_names(results)) + " |",
         "|---|" + "---|" * len(_check_names(results)),
     ]
     for r in results:
@@ -43,7 +44,7 @@ def markdown(results: list[dict[str, Any]]) -> str:
             fails.update(k for k, ok in c["checks"].items() if not ok)
         lines.append(f"| `{r['model']}` | " + " | ".join(str(fails[k]) for k in _check_names(results)) + " |")
     lines.append("")
-    lines.append("The second table counts failed checks per model (a case can fail several).")
+    lines.append(t("report.legend"))
     return "\n".join(lines)
 
 

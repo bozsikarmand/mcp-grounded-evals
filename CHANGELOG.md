@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `--lang en|hu` on every command: help texts, progress and summary lines, `validate` problems and
+  the `report` table in English or Hungarian. The default follows `LC_ALL`, `LC_MESSAGES` or `LANG`
+  (Hungarian if it starts with `hu`). Result files are unchanged.
+
 ## 0.1.0 (2026-12-08)
 
 First release. The evaluation harness of

@@ -7,7 +7,8 @@ import asyncio
 import sys
 from pathlib import Path
 
-from . import __version__
+from . import __version__, i18n
+from .i18n import t
 from .report import load_result, markdown, rescore
 from .runner import ChatClient, make_client, run_suite, write_result
 from .scripted import ScriptedModel
@@ -28,7 +29,14 @@ def _run(args: argparse.Namespace) -> int:
     result = asyncio.run(run_suite(suite, args.model, llm, model, ids=args.ids, use_cache=not args.no_cache))
     path = write_result(suite, result) if not args.no_save else None
     where = f"  ->  {path}" if path else ""
-    print(f"\n{args.model}: {result['passed']}/{result['total']} passed, {result['errors']} errors{where}")
+    summary = t(
+        "msg.run_summary",
+        model=args.model,
+        passed=result["passed"],
+        total=result["total"],
+        errors=result["errors"],
+    )
+    print(f"\n{summary}{where}")
     return 0 if result["passed"] == result["total"] or not args.strict else 1
 
 
@@ -40,8 +48,8 @@ def _validate(args: argparse.Namespace) -> int:
     if args.verbose:
         print("\n".join(shown))
     for p in problems:
-        print(f"PROBLEM {p}")
-    print(f"{len(suite.cases())} cases, {len(problems)} problems")
+        print(t("msg.problem", problem=p))
+    print(t("msg.validate_summary", cases=len(suite.cases()), problems=len(problems)))
     return 1 if problems else 0
 
 
@@ -52,7 +60,8 @@ def _rescore(args: argparse.Namespace) -> int:
         rows = rescore(suite, load_result(Path(f)))
         diff = [(cid, old, new, checks) for cid, old, new, checks in rows if old != new]
         changed += len(diff)
-        print(f"{f}: {sum(new for *_, new, _ in rows)}/{len(rows)} pass now, {len(diff)} changed")
+        passing = sum(new for *_, new, _ in rows)
+        print(t("msg.rescore_summary", file=f, passing=passing, total=len(rows), changed=len(diff)))
         for cid, old, new, checks in diff:
             print(f"   {cid}: {'PASS' if old else 'FAIL'} -> {'PASS' if new else 'FAIL'} {checks}")
     return 1 if changed and args.strict else 0
@@ -63,40 +72,45 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="mcp-evals", description="Grounded evals for MCP servers.")
-    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+def build_parser() -> argparse.ArgumentParser:
+    """The argument parser, with help texts in the current language (see `i18n.set_lang`)."""
+    ap = argparse.ArgumentParser(prog="mcp-evals", description=t("cli.description"))
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}", help=t("cli.version"))
     sub = ap.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("run", help="let a model answer the golden set through the server's tools")
-    p.add_argument("suite", help="suite file (suite.yaml)")
-    p.add_argument(
-        "--model",
-        required=True,
-        help="provider:model (groq:openai/gpt-oss-120b, ollama:qwen3:8b, scripted:path.py)",
-    )
-    p.add_argument("--base-url", help="OpenAI-compatible endpoint; the key is read from <PROVIDER>_API_KEY")
-    p.add_argument("--ids", nargs="*", help="run only these case ids")
-    p.add_argument("--no-cache", action="store_true", help="ask the model again even if a cached run exists")
-    p.add_argument("--no-save", action="store_true", help="do not write a result file")
-    p.add_argument("--strict", action="store_true", help="exit 1 unless every case passes")
+    p = sub.add_parser("run", help=t("cli.run"), description=t("cli.run"))
+    p.add_argument("suite", help=t("cli.suite"))
+    p.add_argument("--model", required=True, help=t("cli.run.model"))
+    p.add_argument("--base-url", help=t("cli.run.base_url"))
+    p.add_argument("--ids", nargs="*", help=t("cli.run.ids"))
+    p.add_argument("--no-cache", action="store_true", help=t("cli.run.no_cache"))
+    p.add_argument("--no-save", action="store_true", help=t("cli.run.no_save"))
+    p.add_argument("--strict", action="store_true", help=t("cli.run.strict"))
     p.set_defaults(fn=_run)
 
-    p = sub.add_parser("validate", help="check that every expectation resolves and is reachable by a tool")
-    p.add_argument("suite")
-    p.add_argument("-v", "--verbose", action="store_true", help="print the resolved expected values")
+    p = sub.add_parser("validate", help=t("cli.validate"), description=t("cli.validate"))
+    p.add_argument("suite", help=t("cli.suite"))
+    p.add_argument("-v", "--verbose", action="store_true", help=t("cli.validate.verbose"))
     p.set_defaults(fn=_validate)
 
-    p = sub.add_parser("rescore", help="score saved transcripts again with the current scorer and golden set")
-    p.add_argument("suite")
-    p.add_argument("results", nargs="+")
-    p.add_argument("--strict", action="store_true", help="exit 1 if any verdict changed")
+    p = sub.add_parser("rescore", help=t("cli.rescore"), description=t("cli.rescore"))
+    p.add_argument("suite", help=t("cli.suite"))
+    p.add_argument("results", nargs="+", help=t("cli.results"))
+    p.add_argument("--strict", action="store_true", help=t("cli.rescore.strict"))
     p.set_defaults(fn=_rescore)
 
-    p = sub.add_parser("report", help="Markdown table comparing result files")
-    p.add_argument("results", nargs="+")
+    p = sub.add_parser("report", help=t("cli.report"), description=t("cli.report"))
+    p.add_argument("results", nargs="+", help=t("cli.results"))
     p.set_defaults(fn=_report)
 
+    i18n.add_lang_option(ap)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    i18n.set_lang(i18n.lang_from_argv(argv))
+    ap = build_parser()
     args = ap.parse_args(argv)
     code: int = args.fn(args)
     return code

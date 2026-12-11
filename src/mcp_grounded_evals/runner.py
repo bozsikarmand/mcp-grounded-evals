@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+from . import i18n
 from .scoring import score_case
 from .suite import Suite, server_target
 
@@ -47,10 +48,10 @@ def make_client(model_spec: str, base_url: str | None = None) -> tuple[ChatClien
     elif provider in PROVIDERS:
         base_url, key_env = PROVIDERS[provider]
     else:
-        raise SystemExit(f"unknown provider {provider!r}; known: {', '.join(PROVIDERS)} (or pass --base-url)")
+        raise SystemExit(i18n.t("msg.unknown_provider", provider=provider, known=", ".join(PROVIDERS)))
     api_key = os.environ.get(key_env, "") if key_env else "none"
     if key_env and not api_key and provider != "ollama" and not base_url.startswith("http://localhost"):
-        raise SystemExit(f"{key_env} is not set")
+        raise SystemExit(i18n.t("msg.key_not_set", key=key_env))
     client: ChatClient = OpenAI(base_url=base_url, api_key=api_key or "none", max_retries=8, timeout=600)
     return client, model
 

@@ -184,6 +184,8 @@ def setup():  # pl. a szerver a rögzített adatokból dolgozzon
 
 Szolgáltatók: `groq`, `ollama`, `gemini`, `openai`, `openrouter`, valamint `scripted:útvonal.py`. A `--base-url` mellett a szolgáltató neve csak a kulcs környezeti változóját adja meg: `<SZOLGÁLTATÓ>_API_KEY`.
 
+**Nyelv.** A súgó, a folyamat- és összesítő sorok, a `validate` problémái és a `report` táblázata angolul vagy magyarul jelennek meg: bármely parancsnál `--lang en|hu`. Enélkül magyar, ha az `LC_ALL`, az `LC_MESSAGES` vagy a `LANG` `hu`-val kezdődik, egyébként angol. Az eredményfájlok, az esetazonosítók, az ellenőrzések nevei, a `PASS`/`FAIL`/`ERROR` állapotszavak és mindaz, amit a modell lát, nem fordulnak le. Az argparse saját hibaüzenetei angolok maradnak.
+
 ## Éles használatban: kesesfigyelo-mcp
 
 A [budapest-transit-delays-mcp](https://github.com/bozsikarmand/budapest-transit-delays-mcp) (Python-csomagként kesesfigyelo-mcp) ezzel a kerettel méri magát. A suite egy suite-fájlból és egy rövid pluginból áll (offline adatforrás, négy `compute`, vonalnevek), 46 magyar és angol esettel. Eredmények a 2026-12-01-én rögzített fixture-ökön:

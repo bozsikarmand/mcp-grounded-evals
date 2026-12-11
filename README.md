@@ -184,6 +184,8 @@ def setup():  # e.g. point the server at recorded data
 
 Providers: `groq`, `ollama`, `gemini`, `openai`, `openrouter`, plus `scripted:path.py`. With `--base-url`, the provider name only sets the key variable: `<PROVIDER>_API_KEY`.
 
+**Language.** Help texts, progress and summary lines, `validate` problems and the `report` table are in English or Hungarian: `--lang en|hu` on any command. Without it, Hungarian is used when `LC_ALL`, `LC_MESSAGES` or `LANG` starts with `hu`, English otherwise. Result files, case ids, check names, the `PASS`/`FAIL`/`ERROR` status words and everything the model sees are not translated. argparse's own error messages stay in English.
+
 ## In use: kesesfigyelo-mcp
 
 [budapest-transit-delays-mcp](https://github.com/bozsikarmand/budapest-transit-delays-mcp) (Python package: kesesfigyelo-mcp) uses this framework for its evals. Its suite consists of a suite file and a short plugin (offline data source, four computes, route names), with 46 cases in Hungarian and English. Results on fixtures recorded on 2026-12-01:
