@@ -14,6 +14,8 @@ Any OpenAI-compatible endpoint can be the model: Groq's free tier, a local Ollam
 
 ```bash
 pip install mcp-grounded-evals
+# the example suite is in the repository:
+git clone https://github.com/bozsikarmand/mcp-grounded-evals && cd mcp-grounded-evals
 mcp-evals validate examples/weather/suite.yaml
 mcp-evals run examples/weather/suite.yaml --model ollama:qwen3:8b
 ```

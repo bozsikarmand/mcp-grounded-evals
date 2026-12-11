@@ -14,6 +14,8 @@ Modellként bármely OpenAI-kompatibilis végpont használható: a Groq ingyenes
 
 ```bash
 pip install mcp-grounded-evals
+# a példa-kérdéssor a repóban van:
+git clone https://github.com/bozsikarmand/mcp-grounded-evals && cd mcp-grounded-evals
 mcp-evals validate examples/weather/suite.yaml
 mcp-evals run examples/weather/suite.yaml --model ollama:qwen3:8b
 ```
